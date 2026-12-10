@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pledge Miles | Charity run calculator</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#eef1e7;color:#182e24;font:1.05rem/1.5 "DM Sans",system-ui,sans-serif}
+main {max-width:34rem;margin:7vh auto;padding:2rem}
+h1 {font-size:clamp(2.8rem,11vw,4.7rem);letter-spacing:-.07em;line-height:1;margin:0}
+section {background:#173f31;color:#effaca;border-radius:1.2rem;padding:1.6rem;margin:1.6rem 0}
+output {display:block;font-size:2.8rem;font-weight:700;overflow-wrap:anywhere}
+label {display:block;margin:1rem 0;font-weight:600}
+input {display:block;margin-top:.25rem;width:100%;padding:.7rem;font:inherit;border:1px solid #768678;border-radius:.5rem;background:white}
+</style>
+<main>
+<h1>Pledge Miles</h1>
+<p>Plan a charity run where donations add distance. Enter the amount raised and choose how much adds a tenth of a mile.</p>
+<form id="planner">
+<label>Total raised ($)<input name="raised" type="number" value="50" min="0" max="1000000000" step=".01" required></label>
+<label>Dollars per 0.1 mile<input name="rate" type="number" value="5" min=".01" max="1000000" step=".01" required></label>
+<label>Miles already run<input name="done" type="number" value="0" min="0" max="1000000000" step=".001" required></label>
+</form>
+<section aria-live="polite"><span>Run target</span><output id="target"></output><span id="remaining"></span></section>
+</main>
+<script>
+const form = document.querySelector('form');
+const format = new Intl.NumberFormat('en-US', {maximumFractionDigits: 3});
+function update() {
+  const target = document.querySelector('#target');
+  const remaining = document.querySelector('#remaining');
+  if (!form.checkValidity()) {
+    target.textContent = '—';
+    remaining.textContent = 'Check the amounts above.';
+    return;
+  }
+  const {raised, rate, done} = form.elements;
+  const miles = raised.valueAsNumber / rate.valueAsNumber / 10;
+  target.textContent = format.format(miles) + ' mi';
+  remaining.textContent = format.format(Math.max(0, miles - done.valueAsNumber)) + ' mi left';
+}
+form.addEventListener('input', update);
+form.addEventListener('submit', event => event.preventDefault());
+update();
+</script>
+</html>
